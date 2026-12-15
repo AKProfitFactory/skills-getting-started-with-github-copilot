@@ -9,11 +9,19 @@ def test_get_activities_returns_activity_details(client):
     response = client.get("/activities")
 
     assert response.status_code == 200
-    assert response.json()["Test Activity"] == {
-        "description": "Test",
-        "schedule": "Test",
-        "max_participants": 3,
-        "participants": ["first@example.com", "second@example.com"],
+    assert response.json() == {
+        "Test Activity": {
+            "description": "Test",
+            "schedule": "Test",
+            "max_participants": 3,
+            "participants": ["first@example.com", "second@example.com"],
+        },
+        "Other Activity": {
+            "description": "Test",
+            "schedule": "Test",
+            "max_participants": 3,
+            "participants": ["first@example.com"],
+        },
     }
 
 
@@ -23,6 +31,9 @@ def test_signup_adds_student_only_to_selected_activity(client):
     )
 
     assert response.status_code == 200
+    assert response.json() == {
+        "message": "Signed up new@example.com for Test Activity"
+    }
     result = client.get("/activities").json()
     assert result["Test Activity"]["participants"] == [
         "first@example.com", "second@example.com", "new@example.com"

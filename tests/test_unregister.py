@@ -7,6 +7,9 @@ def test_unregister_updates_only_the_selected_activity(client):
     )
 
     assert response.status_code == 200
+    assert response.json() == {
+        "message": "Unregistered first@example.com from Test Activity"
+    }
     result = client.get("/activities").json()
     assert result["Test Activity"]["participants"] == ["second@example.com"]
     assert result["Other Activity"]["participants"] == ["first@example.com"]
