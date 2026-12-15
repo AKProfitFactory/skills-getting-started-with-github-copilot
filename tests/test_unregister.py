@@ -1,24 +1,4 @@
 import pytest
-from fastapi.testclient import TestClient
-
-from src.app import activities, app
-
-
-@pytest.fixture
-def client(monkeypatch):
-    monkeypatch.setitem(activities, "Test Activity", {
-        "description": "Test",
-        "schedule": "Test",
-        "max_participants": 3,
-        "participants": ["first@example.com", "second@example.com"],
-    })
-    monkeypatch.setitem(activities, "Other Activity", {
-        "description": "Test",
-        "schedule": "Test",
-        "max_participants": 3,
-        "participants": ["first@example.com"],
-    })
-    return TestClient(app)
 
 
 def test_unregister_updates_only_the_selected_activity(client):
@@ -44,4 +24,13 @@ def test_unregister_rejects_unknown_activity_or_participant(client, activity, em
 
     assert response.status_code == 404
     assert response.json()["detail"] == detail
-    assert len(activities["Test Activity"]["participants"]) == 2
+    participants = client.get("/activities").json()["Test Activity"]["participants"]
+    assert participants == ["first@example.com", "second@example.com"]
+
+
+def test_unregister_requires_email(client):
+    response = client.delete("/activities/Test%20Activity/signup")
+
+    assert response.status_code == 422
+    participants = client.get("/activities").json()["Test Activity"]["participants"]
+    assert participants == ["first@example.com", "second@example.com"]
